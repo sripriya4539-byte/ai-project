@@ -56,6 +56,19 @@ it('persists CRUD data in MongoDB and survives reconnection', async () => {
   const stored = await Expense.findById(id).lean();
   assert.equal(stored.amount, 234.56);
   assert.equal(stored.note, 'DB persistence test');
+  assert.equal(stored.title, 'Integration grocery');
+  assert.equal(stored.category, 'Food & drink');
+  assert.equal(stored.date.toISOString(), '2026-07-14T00:00:00.000Z');
+
+  const moved = await request(app).put('/api/expenses/' + id).send({ date: '2026-08-01' });
+  assert.equal(moved.status, 200);
+  assert.equal((await request(app).get('/api/expenses?month=2026-07')).body.count, 0);
+  const nextMonth = await request(app).get('/api/expenses?month=2026-08');
+  assert.equal(nextMonth.status, 200);
+  assert.equal(nextMonth.body.count, 1);
+  assert.equal(nextMonth.body.expenses[0]._id, id);
+  assert.equal(nextMonth.body.expenses[0].note, 'DB persistence test');
+
 
   assert.equal((await request(app).delete('/api/expenses/' + id)).status, 204);
   assert.equal(await Expense.findById(id), null);

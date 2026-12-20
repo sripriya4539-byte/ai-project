@@ -109,6 +109,9 @@ describe('Pennywise API', () => {
     const updated = await request(app).put(route).send({ amount: 20.25 });
     assert.equal(updated.status, 200);
     assert.equal(updated.body.expense.note, 'Keep this note');
+    assert.equal(updated.body.expense.title, 'Tea and snacks');
+    assert.equal(updated.body.expense.category, 'Food & drink');
+    assert.equal(updated.body.expense.date, '2026-07-14T00:00:00.000Z');
     assert.equal(updated.body.expense.amount, 20.25);
   });
 
@@ -134,6 +137,32 @@ describe('Pennywise API', () => {
   it('rejects oversized bodies and unknown routes', async () => {
     assert.equal((await request(app).post('/api/expenses').send({ note: 'a'.repeat(25000) })).status, 413);
     assert.equal((await request(app).get('/api/missing')).status, 404);
+  });
+
+  it('filters leap-day and year-boundary expenses into the correct month', async () => {
+    const fixtures = [
+      ['February leap day', '2024-02-29'],
+      ['March first', '2024-03-01'],
+      ['December last', '2026-12-31'],
+      ['January first', '2027-01-01'],
+    ];
+    for (const [title, date] of fixtures) {
+      const created = await request(app).post('/api/expenses').send({
+        title, date, amount: 10, category: 'Other',
+      });
+      assert.equal(created.status, 201);
+      const listed = await request(app).get('/api/expenses').query({ month: date.slice(0, 7) });
+      assert.equal(listed.status, 200);
+      assert.equal(listed.body.count, 1);
+      assert.equal(listed.body.expenses[0].title, title);
+    }
+    // Recheck after inserting all records so neighboring months cannot leak.
+    for (const [title, date] of fixtures) {
+      const listed = await request(app).get('/api/expenses').query({ month: date.slice(0, 7) });
+      assert.equal(listed.status, 200);
+      assert.equal(listed.body.count, 1);
+      assert.equal(listed.body.expenses[0].title, title);
+    }
   });
 
   it('rejects malformed month and identifiers', async () => {

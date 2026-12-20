@@ -9,22 +9,23 @@ npm warn Unknown env config "http-proxy". This will stop working in the next maj
 > node --test src/tests/*.test.js
 
 ▶ Pennywise API
-  ✔ reports the API health (19.744107ms)
-  ✔ rejects invalid expenses with field-level details (14.76052ms)
-  ✔ creates, filters, updates, and deletes an expense (16.841506ms)
-  ✔ rejects boolean, null, string and over-precision amounts (13.758328ms)
-  ✔ rejects impossible dates and accepts a valid leap day (11.185876ms)
-  ✔ does not erase an omitted note during a partial update and rejects empty updates (4.51209ms)
-  ✔ treats regex characters in search as literal text (4.957939ms)
-  ✔ rejects unknown categories, unknown fields and malformed JSON (5.149583ms)
-  ✔ rejects oversized bodies and unknown routes (4.156134ms)
-  ✔ rejects malformed month and identifiers (3.826627ms)
-✔ Pennywise API (100.616946ms)
-ℹ tests 10
+  ✔ reports the API health (20.452605ms)
+  ✔ rejects invalid expenses with field-level details (13.182261ms)
+  ✔ creates, filters, updates, and deletes an expense (15.680929ms)
+  ✔ rejects boolean, null, string and over-precision amounts (13.551497ms)
+  ✔ rejects impossible dates and accepts a valid leap day (11.620556ms)
+  ✔ does not erase an omitted note during a partial update and rejects empty updates (5.022645ms)
+  ✔ treats regex characters in search as literal text (5.26971ms)
+  ✔ rejects unknown categories, unknown fields and malformed JSON (5.034463ms)
+  ✔ rejects oversized bodies and unknown routes (4.309903ms)
+  ✔ filters leap-day and year-boundary expenses into the correct month (19.787912ms)
+  ✔ rejects malformed month and identifiers (2.084568ms)
+✔ Pennywise API (117.673765ms)
+ℹ tests 11
 ℹ suites 1
-ℹ pass 10
+ℹ pass 11
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 581.403784
+ℹ duration_ms 559.566633

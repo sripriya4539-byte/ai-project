@@ -156,7 +156,7 @@ npm run test:integration
 
 This test creates and removes only a uniquely named temporary database. Use a test MongoDB instance/account that permits temporary databases.
 
-GitHub Actions is configured to run the tests, MongoDB integration and production build on push or pull request. The first [GitHub Actions run](https://github.com/sripriya4539-byte/ai-project/actions/runs/50588926687) completed successfully, including the real MongoDB integration test, all API tests and the production build. See the [test report](docs/TEST_REPORT.md).
+GitHub Actions is configured to run the tests, MongoDB integration and production build on push or pull request. The first [GitHub Actions run](https://github.com/sripriya4539-byte/ai-project/actions/runs/50588926687) completed successfully, including the real MongoDB integration test, all API tests and the production build. The expanded suite now contains 11 API tests; see [latest CI](https://github.com/sripriya4539-byte/ai-project/actions) and the [test report](docs/TEST_REPORT.md).
 
 ## Screenshots
 
@@ -176,14 +176,15 @@ The screenshots below were captured from the running React application using syn
 
 ## Code0 development experience
 
-**Pending actual Code0 use and verification.** The code review and tests described in the test report were performed outside Code0; they must not be represented as Code0 activities.
+The [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) was used for **three actual review activities**, meeting the assessment's requested 3–5 tasks. The project owner supplied the actual Code0 responses. Each was compared separately with the current GitHub code and test results; summaries and the decisions are in [CODE0_ACTIVITY_LOG.md](CODE0_ACTIVITY_LOG.md).
 
-Use the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) for the following four specific activities. Record its actual suggestion or explanation, your own check and the final outcome in [CODE0_ACTIVITY_LOG.md](CODE0_ACTIVITY_LOG.md), then replace this pending section with a truthful summary of those completed tasks.
+| Activity | Code0 assistance | Verification and outcome |
+| --- | --- | --- |
+| Architecture and create-expense flow | Explained React, Axios, Vite, Express, Zod, Mongoose and MongoDB, including relevant files. | Checked the actual source and corrected small inaccuracies about Axios and Vite. No implementation change needed. |
+| API validation and error handling | Reviewed amounts, dates, partial updates and HTTP errors. | Identified older-snapshot findings; verified the strict schemas, note-preservation tests and the 413 response already in the latest source. |
+| Application workflow and test coverage | Reviewed create/edit/delete/search/filter/month workflows and suggested calendar boundary and partial-update tests. | Rejected incorrect recommendations to disable validators. Added month-boundary and field-preservation assertions and expanded real MongoDB integration to verify moving an expense to a different month. Local API tests: 11/11 passed; build passed. |
 
-1. Explain the React → Express → MongoDB data flow.
-2. Review request validation and API error handling.
-3. Review expense CRUD, month navigation and search/filter behavior.
-4. Suggest a UI accessibility or maintainability improvement.
+Independent source reviews and test execution described here were performed separately from Code0 with ChatGPT assistance. The owner should review them personally before submission. Code0 outputs were not treated as automatically correct.
 
 ## Known limitations
 
@@ -191,4 +192,3 @@ Use the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?ite
 - Fixed INR currency and monthly budget guide.
 - No recurring expenses, exports or multi-currency support.
 - API regression and browser checks used a test fixture; a separate real MongoDB integration test passed in GitHub Actions.
-- Actual Code0 activity documentation must be completed before assessment submission.
