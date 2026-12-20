@@ -21,4 +21,6 @@ const expenseSchema = new mongoose.Schema(
   { timestamps: true, versionKey: false },
 );
 
+expenseSchema.index({ date: -1, createdAt: -1 });
+
 export default mongoose.model('Expense', expenseSchema);

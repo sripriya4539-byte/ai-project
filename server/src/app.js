@@ -18,6 +18,9 @@ export function createApp({ clientOrigin = process.env.CLIENT_ORIGIN || 'http://
     if (error?.type === 'entity.parse.failed') {
       return res.status(400).json({ error: 'Request body must contain valid JSON' });
     }
+    if (error?.type === 'entity.too.large') {
+      return res.status(413).json({ error: 'Request body is too large' });
+    }
     if (error?.name === 'ValidationError' || error?.name === 'CastError') {
       return res.status(400).json({ error: 'Invalid expense data' });
     }

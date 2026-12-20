@@ -7,7 +7,7 @@ const router = Router();
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 function isObjectId(id) {
-  return mongoose.isValidObjectId(id);
+  return mongoose.isObjectIdOrHexString(id);
 }
 
 router.get('/', async (req, res, next) => {
@@ -18,11 +18,10 @@ router.get('/', async (req, res, next) => {
       if (typeof month !== 'string' || !MONTH_PATTERN.test(month)) {
         return res.status(400).json({ error: 'month must use YYYY-MM format' });
       }
-      const [year, monthNumber] = month.split('-').map(Number);
-      filter.date = {
-        $gte: new Date(Date.UTC(year, monthNumber - 1, 1)),
-        $lt: new Date(Date.UTC(year, monthNumber, 1)),
-      };
+      const start = new Date(month + '-01T00:00:00.000Z');
+      const end = new Date(start);
+      end.setUTCMonth(end.getUTCMonth() + 1);
+      filter.date = { $gte: start, $lt: end };
     }
     if (category !== undefined) {
       if (typeof category !== 'string' || !Expense.schema.path('category').enumValues.includes(category)) {

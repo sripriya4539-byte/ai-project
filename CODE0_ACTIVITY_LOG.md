@@ -1,12 +1,20 @@
-# Code0 activity record — completion required
+# Code0 activity log
 
-Code0 has been installed in VS Code. This log is a template because its in-editor interactions were not available to the implementation agent. Complete the entries only after performing the activities in Code0; include a brief prompt/output summary and the independent check you ran. Never state that a task was Code0-assisted unless it was.
+**Completion status: PENDING actual Code0 use.** This is a record template, not evidence that the extension has already performed these tasks. Fill in the actual response, independent verification and final outcome for each activity in VS Code.
 
-| # | Activity to perform with Code0 | Code0 output / help received | Independent verification and outcome |
+Install or open Code0 from the official VS Code extension marketplace: https://marketplace.visualstudio.com/items?itemName=frigga.code0
+
+| # | Prompt to enter into Code0 | Independent verification | Code0 output / change / outcome |
 | --- | --- | --- | --- |
-| 1 | Ask Code0 to explain the data flow from the React expense form through Express validation to MongoDB persistence. | **Complete after using Code0.** | Compare its explanation with `client/src/App.jsx`, `server/src/routes/expenses.js`, `server/src/validation/expense.js` and `server/src/models/Expense.js`; correct any inaccuracies. |
-| 2 | Ask Code0 to review API validation and error handling, especially invalid amounts, dates and IDs. | **Complete after using Code0.** | Run `npm test`; inspect each response status/body in `server/src/tests/expenses.test.js`. Record any additional manual checks. |
-| 3 | Ask Code0 to review the dashboard's create, edit, delete, month and filter workflows for edge cases. | **Complete after using Code0.** | Exercise each flow in the browser against MongoDB; verify changed records in the UI and database. |
-| 4 | Ask Code0 to identify a maintainability or accessibility improvement in the React UI, then apply or reject the suggestion with a reason. | **Complete after using Code0.** | Run `npm run build` and inspect the changed behavior at desktop and mobile widths. Record the final decision. |
+| 1 | Explain the full data flow when I create an expense, from the React form through Axios, Express validation, Mongoose and MongoDB. Identify the exact files and methods. | Compare against App.jsx, expenses.js, expense.js and Expense.js; explain the flow in your own words. | Pending real use. |
+| 2 | Review the expense validation and error middleware. Check impossible dates, boolean or null amounts, empty updates and whether an amount-only update preserves the existing note. Suggest one improvement if needed. | Run `npm test`, read the test output and review any suggested change. | Pending real use. |
+| 3 | Review create, edit, delete, search, category filters and month navigation. Explain how overlapping API requests and moving an expense to a different month are handled. | Run the application against MongoDB and exercise each workflow. Confirm that data remains after restart. | Pending real use. |
+| 4 | Suggest one small accessibility or maintainability improvement in App.jsx. Explain why it helps and how to test it. | Apply or reject the suggestion with a reason. Run `npm run build` and try the affected feature. | Pending real use. |
 
-When complete, replace the placeholders above with actual observations. Include dates or concise notes if useful. This record is intended to document real Code0 use, not planned use.
+For each activity, capture a screenshot of the Code0 conversation if convenient and write:
+- Date and actual prompt.
+- What Code0 actually explained or changed.
+- What I independently inspected, tested or corrected.
+- Result (include command output or screenshot where useful).
+
+Do not enter credentials or a MongoDB URI containing passwords into Code0. Never fabricate Code0 outputs. Update the README after completing the activities.

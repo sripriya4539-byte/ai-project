@@ -1,73 +1,194 @@
-# Pennywise
+# Pennywise — Personal Expense Tracker
 
-A calm, practical personal-expense tracker for seeing where your money goes without turning budgeting into a chore. Add, edit, search, filter and remove expenses; browse any month; and review category totals against a simple monthly spending guide.
+Pennywise is a small full-stack MERN application that helps a person track daily expenses, understand monthly spending and compare it with a fixed ₹50,000 monthly budget guide. It solves the problem of informal or scattered expense records by keeping a searchable transaction history in one place.
 
 ## Features
 
-- Responsive overview with monthly spending, budget progress and top category.
-- Full expense CRUD with title, amount, date, category and optional note.
-- Month navigation, quick search and category filtering.
-- Category breakdown and helpful budget-state messaging.
-- Express API with input validation, clear error responses and a health endpoint.
-- MongoDB persistence through Mongoose.
-- API tests covering validation, query filters and CRUD response behavior.
+- Responsive dashboard with monthly total, budget usage and highest spending category.
+- Add, view, edit and delete expenses (CRUD).
+- Month-by-month navigation, transaction search and category filtering.
+- Category-wise totals and spending breakdown.
+- Currency amounts displayed to two decimal places.
+- MongoDB persistence through Mongoose; validated REST APIs and helpful error messages.
+- Automated API tests, a separate MongoDB integration test and a GitHub Actions CI workflow.
 
 ## Technology and architecture
 
-- **MongoDB / Mongoose** — persistent expense records and schema constraints.
-- **Express.js / Node.js** — REST API, validation and error middleware.
-- **React / Vite** — responsive single-page client.
-- **Zod, Axios, Node.js test runner, Supertest** — validation, API client and tests.
+| Layer | Technology |
+| --- | --- |
+| Frontend | React, Vite, Axios, CSS, Lucide icons |
+| Backend | Node.js, Express |
+| Database | MongoDB, Mongoose |
+| Validation | Zod |
+| Testing | Node.js test runner, Supertest |
+| Automation | GitHub Actions |
 
-The repository is a small npm-workspaces monorepo. The browser client talks to `/api/expenses`; Vite proxies `/api` to the Express service in development. Express connects to the configured MongoDB database at startup.
-
-```text
-client/  React + Vite UI
-server/  Express API, Mongoose model, validation, tests
+```mermaid
+flowchart LR
+  UI[React dashboard] -->|Axios HTTP requests| API[Express REST API]
+  API --> V[Zod request validation]
+  V --> M[Mongoose expense model]
+  M --> DB[(MongoDB)]
+  DB --> M
+  M --> API
+  API --> UI
 ```
 
-## Requirements
+```text
+client/
+  src/App.jsx              Dashboard, form, API requests
+  src/styles.css           Responsive interface
+  vite.config.js           Dev proxy to Express
+server/
+  src/index.js             MongoDB connection and server startup
+  src/app.js               Express app and error middleware
+  src/models/Expense.js    Mongoose schema and index
+  src/routes/expenses.js   Expense CRUD and query routes
+  src/validation/expense.js Request schemas
+  src/tests/               Stub-backed API regression tests
+  src/integration/         Real MongoDB integration test
+docs/                      UI screenshots and test report
+.github/workflows/ci.yml   Continuous integration
+CODE0_ACTIVITY_LOG.md      Required Code0 development record
+```
 
-- Node.js 20 or newer and npm.
-- MongoDB running locally, or a MongoDB Atlas connection string.
+**User workflow:** select a month, add an expense with title, amount, date and category, review totals, search/filter the entries, edit or delete an entry as needed. The browser sends requests to Express; Express validates input and uses Mongoose to store or retrieve data from MongoDB.
 
-## Setup
+## Setup and running
 
-1. Install dependencies from the repository root with `npm install`.
-2. Copy `server/.env.example` to `server/.env` and set `MONGODB_URI` to your MongoDB connection string. The example uses `mongodb://127.0.0.1:27017/pennywise`.
-3. Start MongoDB if using a local database.
-4. Start both apps with `npm run dev`.
-5. Open `http://localhost:5173`. The API listens at `http://localhost:5000`; its health endpoint is `/api/health`.
+### Prerequisites
 
-Production client assets can be built with `npm run build`. The API is started with `npm start` after configuring `server/.env`. Host the Vite build and API separately (or configure a reverse proxy) for deployment.
+- Node.js 20.19+ or 22.12+ (Node.js 22 LTS is recommended) and npm.
+- MongoDB Community Server running locally, or a MongoDB Atlas connection string.
+- VS Code and Git for development; Code0 for assessment activities.
 
-## API
+### Installation (Windows Command Prompt)
 
-| Method | Route | Description |
+Clone the repository or extract the ZIP and open the project root in VS Code.
+
+```bash
+git clone https://github.com/sripriya4539-byte/ai-project.git
+cd ai-project
+npm ci
+```
+
+In Windows Command Prompt, copy the example environment file:
+
+```cmd
+copy server\.env.example server\.env
+```
+
+In PowerShell, use:
+
+```powershell
+Copy-Item server/.env.example server/.env
+```
+
+For macOS/Linux, use `cp server/.env.example server/.env`.
+
+Set the environment file values:
+
+```dotenv
+PORT=5000
+MONGODB_URI=mongodb://127.0.0.1:27017/pennywise
+CLIENT_ORIGIN=http://localhost:5173
+```
+
+When using MongoDB Atlas, replace the local URI with the connection string for your own database. Do not commit the real `.env` file. If using local MongoDB, start its service before running the app (on Windows, check with `sc query MongoDB`; if installed as a service, start it from an administrator terminal with `net start MongoDB`).
+
+```bash
+npm run dev
+```
+
+- Frontend: http://localhost:5173
+- Backend health endpoint: http://localhost:5000/api/health — the JSON should report database `connected`.
+
+Vite uses a development proxy for `/api`. For separately hosted frontend and backend, configure `VITE_API_URL` in a private client environment file and `CLIENT_ORIGIN` in the server environment. The application has no authentication and is intended for local, single-user demonstration.
+
+Build the frontend with `npm run build`. Start the backend with `npm start` after configuring the database.
+
+## API reference
+
+| Method | Route | Purpose |
 | --- | --- | --- |
-| GET | `/api/health` | API health check |
-| GET | `/api/expenses?month=YYYY-MM&category=Food%20%26%20drink&q=coffee` | List records; filters are optional |
+| GET | `/api/health` | Check API and database connection |
+| GET | `/api/expenses?month=YYYY-MM&category=Transport&q=bus` | List and optionally filter expenses |
 | POST | `/api/expenses` | Create an expense |
 | PUT | `/api/expenses/:id` | Update supplied fields |
 | DELETE | `/api/expenses/:id` | Delete an expense |
 
-Expense amounts must be greater than zero and at most 1,000,000. Titles are 2–80 characters; notes are up to 240 characters. Categories are selected from the fixed list in the API model. The dashboard currency and budget guide are currently INR and ₹50,000; adjust `money` and `BUDGET` in `client/src/App.jsx` for a different default.
+Example create request:
 
-## Testing
+```json
+{
+  "title": "Bus ticket",
+  "amount": 50.25,
+  "category": "Transport",
+  "date": "2026-12-20",
+  "note": "Daily commute"
+}
+```
 
-Run `npm test` from the root. The API tests exercise validation, filtering and CRUD response behavior with an in-memory model stub; they do not prove an actual MongoDB server connection. For database verification, run the app with a configured MongoDB instance and exercise the workflows in the browser. Run `npm run build` to validate the production client bundle.
+Accepted amounts are JSON numbers from 0.01 to 1,000,000 with at most two decimal places. The server accepts valid calendar dates in `YYYY-MM-DD` format and stores them at midnight UTC. It returns appropriate HTTP status codes: 201 created, 200 success, 204 deleted, 400 invalid input, 404 not found, 413 oversized request, or 500 unexpected error.
 
-## Demo and screenshots
+## Testing and debugging
 
-The project is designed to be demonstrated locally: start it using the steps above, add a few expenses in different categories, then try month navigation, search, category filtering, edit and delete. Capture a screenshot of the overview and include it here before publishing (for example, `docs/screenshot.png`). No hosted demo or screenshot is included yet.
+```bash
+npm test
+npm run build
+```
+
+The API regression suite uses a controlled in-memory model stub. The separate integration test checks actual MongoDB persistence and CRUD, including reconnecting to the database. To run it locally, start MongoDB and set a test connection:
+
+**Command Prompt:**
+
+```cmd
+set MONGODB_TEST_URI=mongodb://127.0.0.1:27017
+npm run test:integration
+```
+
+**PowerShell:**
+
+```powershell
+$env:MONGODB_TEST_URI="mongodb://127.0.0.1:27017"
+npm run test:integration
+```
+
+This test creates and removes only a uniquely named temporary database. Use a test MongoDB instance/account that permits temporary databases.
+
+GitHub Actions is configured to run the tests, MongoDB integration and production build on push or pull request. See [test report](docs/TEST_REPORT.md) for the observed results and remaining database verification.
+
+## Screenshots
+
+The screenshots below were captured from the running React application using synthetic expenses in a controlled Express test fixture. They demonstrate the interface and workflows, not a verified MongoDB connection.
+
+### Dashboard
+
+![Desktop expense dashboard with synthetic entries](docs/dashboard-demo.png)
+
+### Add expense
+
+![Expense form with example values](docs/add-expense-demo.png)
+
+### Mobile
+
+![Responsive mobile dashboard with synthetic entries](docs/mobile-demo.png)
 
 ## Code0 development experience
 
-The Code0 VS Code extension was installed for this project. The current coding session cannot invoke or verify Code0's in-editor actions, so the activity record below is intentionally a **completion checklist**, not a claim that Code0 already performed these tasks. Before submission, open this repository in VS Code, use Code0 for the listed activities, record its concrete output, independently verify each result, and update [`CODE0_ACTIVITY_LOG.md`](CODE0_ACTIVITY_LOG.md). Do not report unperformed activities as completed.
+**Pending actual Code0 use and verification.** The code review and tests described in the test report were performed outside Code0; they must not be represented as Code0 activities.
+
+Use the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) for the following four specific activities. Record its actual suggestion or explanation, your own check and the final outcome in [CODE0_ACTIVITY_LOG.md](CODE0_ACTIVITY_LOG.md), then replace this pending section with a truthful summary of those completed tasks.
+
+1. Explain the React → Express → MongoDB data flow.
+2. Review request validation and API error handling.
+3. Review expense CRUD, month navigation and search/filter behavior.
+4. Suggest a UI accessibility or maintainability improvement.
 
 ## Known limitations
 
-- This starter has no user accounts or authentication; it is intended for a single local user and should not be exposed publicly with real personal financial data.
-- Currency and budget are configured in the frontend rather than user settings.
-- No recurring expenses, exports, multi-currency conversion or hosted deployment are included.
-- A public GitHub repository and live demo still need to be created by the project owner.
+- A local, single-user application; no login, cloud deployment or user isolation.
+- Fixed INR currency and monthly budget guide.
+- No recurring expenses, exports or multi-currency support.
+- Automated API and browser checks used a test fixture; real MongoDB verification is required separately.
+- Actual Code0 activity documentation must be completed before assessment submission.

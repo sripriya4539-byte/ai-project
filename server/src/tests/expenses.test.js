@@ -84,6 +84,58 @@ describe('Pennywise API', () => {
     assert.equal(missing.status, 404);
   });
 
+  it('rejects boolean, null, string and over-precision amounts', async () => {
+    const base = { title: 'Bus ticket', category: 'Transport', date: '2026-07-14' };
+    for (const amount of [true, null, '12', 0.001, 12.345, 1000001]) {
+      const response = await request(app).post('/api/expenses').send({ ...base, amount });
+      assert.equal(response.status, 400, JSON.stringify(amount));
+    }
+  });
+
+  it('rejects impossible dates and accepts a valid leap day', async () => {
+    const base = { title: 'Bus ticket', category: 'Transport', amount: 12.35 };
+    for (const date of [null, '2026-02-30', '2025-02-29', 0, '2026-07-14T03:00:00Z']) {
+      assert.equal((await request(app).post('/api/expenses').send({ ...base, date })).status, 400);
+    }
+    assert.equal((await request(app).post('/api/expenses').send({ ...base, date: '2024-02-29' })).status, 201);
+  });
+
+  it('does not erase an omitted note during a partial update and rejects empty updates', async () => {
+    const created = await request(app).post('/api/expenses').send({
+      title: 'Tea and snacks', amount: 15.75, category: 'Food & drink', date: '2026-07-14', note: 'Keep this note',
+    });
+    const route = '/api/expenses/' + created.body.expense._id;
+    assert.equal((await request(app).put(route).send({})).status, 400);
+    const updated = await request(app).put(route).send({ amount: 20.25 });
+    assert.equal(updated.status, 200);
+    assert.equal(updated.body.expense.note, 'Keep this note');
+    assert.equal(updated.body.expense.amount, 20.25);
+  });
+
+  it('treats regex characters in search as literal text', async () => {
+    const base = { amount: 30, category: 'Other', date: '2026-07-14' };
+    await request(app).post('/api/expenses').send({ ...base, title: 'Coffee (large)' });
+    await request(app).post('/api/expenses').send({ ...base, title: 'Coffee large' });
+    const response = await request(app).get('/api/expenses').query({ q: '(large)' });
+    assert.equal(response.status, 200);
+    assert.equal(response.body.count, 1);
+    assert.equal(response.body.expenses[0].title, 'Coffee (large)');
+  });
+
+  it('rejects unknown categories, unknown fields and malformed JSON', async () => {
+    assert.equal((await request(app).get('/api/expenses?category=Unknown')).status, 400);
+    assert.equal((await request(app).post('/api/expenses').set('Content-Type', 'application/json').send('{')).status, 400);
+    const response = await request(app).post('/api/expenses').send({
+      title: 'Tea', amount: 30, category: 'Other', date: '2026-07-14', other: true,
+    });
+    assert.equal(response.status, 400);
+  });
+
+  it('rejects oversized bodies and unknown routes', async () => {
+    assert.equal((await request(app).post('/api/expenses').send({ note: 'a'.repeat(25000) })).status, 413);
+    assert.equal((await request(app).get('/api/missing')).status, 404);
+  });
+
   it('rejects malformed month and identifiers', async () => {
     assert.equal((await request(app).get('/api/expenses?month=2026-13')).status, 400);
     assert.equal((await request(app).put('/api/expenses/nope').send({ amount: 20 })).status, 400);

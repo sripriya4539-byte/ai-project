@@ -1,0 +1,30 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> pennywise-mern@1.0.0 test
+> npm --workspace server test
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> pennywise-server@1.0.0 test
+> node --test src/tests/*.test.js
+
+▶ Pennywise API
+  ✔ reports the API health (19.744107ms)
+  ✔ rejects invalid expenses with field-level details (14.76052ms)
+  ✔ creates, filters, updates, and deletes an expense (16.841506ms)
+  ✔ rejects boolean, null, string and over-precision amounts (13.758328ms)
+  ✔ rejects impossible dates and accepts a valid leap day (11.185876ms)
+  ✔ does not erase an omitted note during a partial update and rejects empty updates (4.51209ms)
+  ✔ treats regex characters in search as literal text (4.957939ms)
+  ✔ rejects unknown categories, unknown fields and malformed JSON (5.149583ms)
+  ✔ rejects oversized bodies and unknown routes (4.156134ms)
+  ✔ rejects malformed month and identifiers (3.826627ms)
+✔ Pennywise API (100.616946ms)
+ℹ tests 10
+ℹ suites 1
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 581.403784
