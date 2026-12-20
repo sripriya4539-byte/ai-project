@@ -41,11 +41,11 @@ A Chromium browser executed the real React interface against the Express routes 
 
 The three screenshots in this directory show synthetic demo records, not personal data or evidence of actual MongoDB persistence.
 
-## Real MongoDB — pending in local or CI environment
+## Real MongoDB — passed in GitHub Actions
 
-Two real MongoDB versions (8.3.16 and 7.0.24) could be downloaded but failed to start in the review environment because of host CPU/proc and operation permission restrictions. No database integration pass is claimed.
+The first [Pennywise CI workflow run](https://github.com/sripriya4539-byte/ai-project/actions/runs/50588926687) completed successfully. It used a real MongoDB 7 service, installed dependencies with `npm ci`, ran `npm test`, ran `npm run test:integration`, and built the client. GitHub reported success for each step. The real database integration test creates a record, reconnects to MongoDB, lists and filters the record, updates it and deletes it, using an isolated temporary database.
 
-A separate integration test was written to connect to a real MongoDB instance, create a test expense, reconnect, query/filter, edit and delete it. GitHub Actions is configured with a MongoDB 7 service. The project owner must verify this test on their machine or in the GitHub Actions workflow.
+The separate local review environment could not start MongoDB because of CPU/proc and operation-permission restrictions. The successful GitHub Actions run provides the real database verification instead. UI screenshots still use synthetic data.
 
 ## Bugs found and fixed
 
@@ -61,7 +61,7 @@ A separate integration test was written to connect to a real MongoDB instance, c
 
 - [ ] Run against local MongoDB or Atlas.
 - [ ] Verify `/api/health` reports database connected.
-- [ ] Run `npm run test:integration` and record the result.
+- [x] Run `npm run test:integration` and record the result (passed in GitHub Actions).
 - [ ] Add a sample expense, restart app, confirm it remains, then edit and delete.
 - [ ] Complete the four actual Code0 activities and record the results.
-- [ ] Push the revised files to GitHub, check the public repository and CI status.
+- [x] Push the revised files to GitHub, check the public repository and CI status (successful).

@@ -156,7 +156,7 @@ npm run test:integration
 
 This test creates and removes only a uniquely named temporary database. Use a test MongoDB instance/account that permits temporary databases.
 
-GitHub Actions is configured to run the tests, MongoDB integration and production build on push or pull request. See [test report](docs/TEST_REPORT.md) for the observed results and remaining database verification.
+GitHub Actions is configured to run the tests, MongoDB integration and production build on push or pull request. The first [GitHub Actions run](https://github.com/sripriya4539-byte/ai-project/actions/runs/50588926687) completed successfully, including the real MongoDB integration test, all API tests and the production build. See the [test report](docs/TEST_REPORT.md).
 
 ## Screenshots
 
@@ -190,5 +190,5 @@ Use the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?ite
 - A local, single-user application; no login, cloud deployment or user isolation.
 - Fixed INR currency and monthly budget guide.
 - No recurring expenses, exports or multi-currency support.
-- Automated API and browser checks used a test fixture; real MongoDB verification is required separately.
+- API regression and browser checks used a test fixture; a separate real MongoDB integration test passed in GitHub Actions.
 - Actual Code0 activity documentation must be completed before assessment submission.
